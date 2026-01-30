@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Profile Crawler</title>
+        <link rel="stylesheet" href="https://unpkg.com/mvp.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chgibb/css-spinners@2.2.1/css/spinner/three-quarters.min.css">
+      <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .logo {
+      width: 120px;
+      margin-bottom: 40px;
+    }
+
+    .search-container {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .search-container input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    .search-container button {
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .search-container button:hover {
+      background-color: #0056b3;
+    }
+
+    .results {
+      margin-top: 40px;
+      display: none;
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .results img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 20px;
+      border: 3px solid #007bff;
+    }
+
+    .record-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      text-align: left;
+    }
+
+    .record-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+    </head>
+    <body>
+        <header>
+            <form id="name-form" style="margin: 0 auto">
+                <img class="logo" src="{{url_for('static', filename='profile-search.png')}}" alt="Logo">
+                <input type="text" name="name" placeholder="Enter name">
+                <button id="magic-button" type="submit" class="center">Profile Search</button>
+            </form>
+        </header>
+        <div id="spinner" style="text-align: center; display: none">
+            <span class="three-quarters-loader" style="width: 100px; height: 100px; border-radius: 50%; border-width: 12px;"></span>
+        </div>
+        <main id="result" style="display: none">
+            <div style="text-align: center">
+                <img id="profile-pic" src="" alt="Profile Picture" style="width: 300px; max-width: 100%; height: auto; border-radius: 50%; margin-bottom: 20px;">
+            </div>
+            <div>
+                <h2>Summary</h2>
+                <p id="summary"></p>
+            </div>
+            <div>
+                <h2>Interesting Facts</h2>
+                <div id="facts"></div>
+            </div>
+            <div>
+                <h2>Ice Breakers</h2>
+                <div id="ice-breakers"></div>
+            </div>
+            <div>
+                <h2>Topics of Interest</h2>
+                <div id="topics-of-interest"></div>
+            </div>
+        </main>
+
+        <script>
+            const form = document.getElementById("name-form");
+            const spinner = document.getElementById("spinner");
+            const result = document.getElementById("result");
+
+            form.addEventListener("submit", (ev) => {
+                ev.preventDefault();
+
+                result.style.display = "none";
+                spinner.style.display = "";
+
+                const formData = new FormData(form);
+
+                fetch("/process", {method: "POST", body: formData})
+                    .then(response => {
+                        if (response.ok) return response.json();
+                        throw new Error("POST request failed");
+                    })
+                    .then(data => {
+                        document.getElementById("profile-pic").src = data.picture_url;
+                        document.getElementById("summary").textContent = data.summary_and_facts.summary;
+                        createHtmlList(document.getElementById("facts"), data.summary_and_facts.facts);
+
+                        spinner.style.display = "none";
+                        result.style.display = "";
+                    })
+            });
+
+            function createHtmlList(element, items)
+            {
+                const ul = document.createElement("ul");
+
+                items.forEach(item => {
+                    const li = document.createElement("li");
+                    li.textContent = item;
+                    ul.appendChild(li);
+                })
+
+                element.innerHTML = "";
+                element.appendChild(ul);
+            }
+        </script>
+    </body>
+</html>
